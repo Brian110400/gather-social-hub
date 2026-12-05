@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: gather-social-hub
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: gather-data
+      mountPath: /app/server/data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: NODE_ENV
+        value: production
+      - key: GATHER_MASTER_KEY
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false

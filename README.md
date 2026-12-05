@@ -45,8 +45,36 @@ Run the automated end-to-end verification suite (while the server is running):
 npm test
 ```
 
-## Deploying with Docker
+## Install on a Chromebook (100% Free, Local)
 
+Enable **Settings → Developers → Linux development environment**, open the **Terminal** app, and run:
+
+```bash
+git clone https://github.com/Brian110400/gather-social-hub.git
+cd gather-social-hub
+chmod +x install-chromebook.sh
+./install-chromebook.sh
+```
+
+Then open `http://localhost:3000` in Chrome and click the **Install** icon in the address bar (or **Install Gather App** in Gather’s sidebar) to pin Gather to your Chromebook shelf.
+
+## One-Click Cloud Deploy (Chromebook + Phone)
+
+### Option A: Render (`render.yaml`)
+1. Go to [dashboard.render.com/blueprints](https://dashboard.render.com/blueprints) → **New Blueprint Instance** → select `Brian110400/gather-social-hub`.
+2. Render automatically provisions the Docker web service, 1 GB persistent disk at `/app/server/data`, and an encrypted `GATHER_MASTER_KEY`.
+3. Set `PUBLIC_BASE_URL` to your Render `https://...onrender.com` URL.
+4. Open the URL, enable Password Lock under **Settings → Security & Storage**, and install Gather from Chrome’s address bar.
+
+### Option B: Fly.io (`fly.toml`)
+```bash
+fly launch --copy-config --no-deploy
+fly volumes create gather_data --size 1 --region sea
+fly secrets set GATHER_MASTER_KEY="$(openssl rand -hex 32)" PUBLIC_BASE_URL="https://gather-social-hub.fly.dev"
+fly deploy
+```
+
+### Option C: Self-Hosted Docker
 ```bash
 cp .env.example .env
 docker compose up -d --build
