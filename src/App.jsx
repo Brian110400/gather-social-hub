@@ -175,6 +175,7 @@ export default function App() {
   useEffect(() => {
     if (!authStatus.checked || !authStatus.authenticated) return;
     const es = new EventSource('/api/events');
+    es.onopen = () => setLiveConnected(true);
     es.addEventListener('connected', () => setLiveConnected(true));
     es.addEventListener('feed_updated', (e) => {
       try {

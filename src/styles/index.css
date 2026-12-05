@@ -426,12 +426,12 @@ img {
   min-width: 0;
 }
 
-.mobile-menu-btn {
+.btn.mobile-menu-btn {
   display: none;
 }
 
 @media (max-width: 860px) {
-  .mobile-menu-btn {
+  .btn.mobile-menu-btn {
     display: inline-flex;
   }
 }
@@ -575,15 +575,10 @@ img {
 
 .platform-pills {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
   padding-top: 12px;
-  scrollbar-width: none;
-}
-
-.platform-pills::-webkit-scrollbar {
-  display: none;
 }
 
 .pill-btn {
@@ -1133,7 +1128,7 @@ img {
 .connector-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 10px;
   padding: 14px 15px;
   border-radius: var(--radius-md);
@@ -1142,6 +1137,11 @@ img {
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+[data-theme='dark'] .source-dot,
+[data-theme='dark'] .post-avatar {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
 }
 
 .connector-card:hover {
