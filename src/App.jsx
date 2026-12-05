@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Layers, Plug, Settings, ShieldCheck, Sparkles } from 'lucide-react';
-import { api } from './api/client.js';
+import { api, getRemoteServerUrl, isStandaloneMode } from './api/client.js';
 import { Sidebar } from './components/Sidebar.jsx';
 import { FeedHeader } from './components/FeedHeader.jsx';
 import { PostCard } from './components/PostCard.jsx';
@@ -174,7 +174,12 @@ export default function App() {
   // Subscribe to Server-Sent Events for live background sync & webhook push updates
   useEffect(() => {
     if (!authStatus.checked || !authStatus.authenticated) return;
-    const es = new EventSource('/api/events');
+    if (isStandaloneMode()) {
+      setLiveConnected(true);
+      return;
+    }
+    const base = getRemoteServerUrl();
+    const es = new EventSource(`${base}/api/events`);
     es.onopen = () => setLiveConnected(true);
     es.addEventListener('connected', () => setLiveConnected(true));
     es.addEventListener('feed_updated', (e) => {

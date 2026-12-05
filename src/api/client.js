@@ -1,6 +1,30 @@
+import { standaloneApi } from './standalone.js';
+
+const REMOTE_SERVER_KEY = 'gather_remote_server_url';
+
+export function getRemoteServerUrl() {
+  return (localStorage.getItem(REMOTE_SERVER_KEY) || '').replace(/\/$/, '');
+}
+
+export function setRemoteServerUrl(url) {
+  const clean = (url || '').trim().replace(/\/$/, '');
+  if (clean) localStorage.setItem(REMOTE_SERVER_KEY, clean);
+  else localStorage.removeItem(REMOTE_SERVER_KEY);
+}
+
+export function isStandaloneMode() {
+  const isNativeApp =
+    Boolean(window.GatherNative) ||
+    window.location.hostname === 'appassets.androidplatform.net' ||
+    window.location.protocol === 'file:';
+  return isNativeApp && !getRemoteServerUrl();
+}
+
 async function request(url, options = {}) {
-  const res = await fetch(url, {
-    credentials: 'same-origin',
+  const base = getRemoteServerUrl();
+  const fullUrl = `${base}${url}`;
+  const res = await fetch(fullUrl, {
+    credentials: base ? 'include' : 'same-origin',
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   });
@@ -13,15 +37,13 @@ async function request(url, options = {}) {
   return data;
 }
 
-export const api = {
-  // Auth & Security
+const serverApi = {
   getAuthStatus: () => request('/api/auth/status'),
   setupAuth: (payload) => request('/api/auth/setup', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
   disableAuth: () => request('/api/auth/disable', { method: 'POST' }),
 
-  // Sync Settings & OAuth
   getSyncSettings: () => request('/api/settings/sync'),
   updateSyncSettings: (payload) =>
     request('/api/settings/sync', { method: 'PATCH', body: JSON.stringify(payload) }),
@@ -32,11 +54,9 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  // Uploads
   uploadImage: (payload) =>
     request('/api/uploads', { method: 'POST', body: JSON.stringify(payload) }),
 
-  // Connectors
   getConnectors: () => request('/api/connectors'),
   createCustomConnector: (payload) =>
     request('/api/connectors/custom', { method: 'POST', body: JSON.stringify(payload) }),
@@ -45,7 +65,6 @@ export const api = {
   deleteCustomConnector: (id) =>
     request(`/api/connectors/custom/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
-  // Accounts
   getAccounts: () => request('/api/accounts'),
   connectAccount: (payload) =>
     request('/api/accounts', { method: 'POST', body: JSON.stringify(payload) }),
@@ -61,7 +80,6 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  // Unified Feed & Engagement
   getFeed: (params = {}) => {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {
@@ -86,7 +104,6 @@ export const api = {
     }),
   markAllRead: () => request('/api/feed/mark-all-read', { method: 'POST' }),
 
-  // Mutes, Collections, Composer
   getMutes: () => request('/api/mutes'),
   addMute: (payload) =>
     request('/api/mutes', { method: 'POST', body: JSON.stringify(payload) }),
@@ -102,3 +119,12 @@ export const api = {
   composePost: (payload) =>
     request('/api/compose', { method: 'POST', body: JSON.stringify(payload) }),
 };
+
+export const api = new Proxy(serverApi, {
+  get(target, prop) {
+    if (isStandaloneMode() && typeof standaloneApi[prop] === 'function') {
+      return standaloneApi[prop].bind(standaloneApi);
+    }
+    return target[prop];
+  },
+});

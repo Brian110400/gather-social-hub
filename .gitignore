@@ -9,3 +9,8 @@ server/data/uploads/*
 !server/data/uploads/.gitkeep
 *.log
 .DS_Store
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+*.apk

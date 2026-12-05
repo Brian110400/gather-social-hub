@@ -12,7 +12,7 @@ import {
   Unlock,
   X,
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getRemoteServerUrl, setRemoteServerUrl } from '../api/client.js';
 
 export function SettingsModal({
   initialTab = 'sync',
@@ -26,6 +26,7 @@ export function SettingsModal({
   const [tab, setTab] = useState(initialTab); // 'sync' | 'oauth' | 'security'
   const [autoSyncMinutes, setAutoSyncMinutes] = useState(syncSettings?.autoSyncMinutes ?? 10);
   const [dedupeEnabled, setDedupeEnabled] = useState(syncSettings?.dedupeEnabled ?? true);
+  const [remoteUrl, setRemoteUrl] = useState(() => getRemoteServerUrl());
   const [savingSync, setSavingSync] = useState(false);
 
   const [oauthProviders, setOAuthProviders] = useState([]);
@@ -203,6 +204,40 @@ export function SettingsModal({
                   <strong>{new Date(syncSettings.nextAutoSyncAt).toLocaleTimeString()}</strong>.
                 </div>
               )}
+
+              <div className="field-group">
+                <label className="field-label" htmlFor="remote-server-url">
+                  Remote Gather Server URL (optional — for Android APK cloud sync)
+                </label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    id="remote-server-url"
+                    type="url"
+                    className="field-input field-mono"
+                    placeholder="Leave blank for on-device mode, or paste https://your-hub.onrender.com"
+                    value={remoteUrl}
+                    onChange={(e) => setRemoteUrl(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      setRemoteServerUrl(remoteUrl);
+                      onToast(
+                        remoteUrl.trim()
+                          ? 'Saved Remote Server URL. Reloading…'
+                          : 'Switched to standalone on-device mode. Reloading…'
+                      );
+                      setTimeout(() => window.location.reload(), 500);
+                    }}
+                  >
+                    Apply
+                  </button>
+                </div>
+                <span className="field-help">
+                  Inside the Android APK, Gather works 100% standalone out of the box. Paste your cloud Gather URL here anytime to sync your encrypted SQLite hub across devices.
+                </span>
+              </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <button id="btn-save-sync-settings" type="submit" className="btn btn-primary" disabled={savingSync}>

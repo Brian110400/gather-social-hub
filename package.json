@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev": "vite",
     "build": "vite build",
+    "build:apk": "./build-apk.sh",
     "start": "node server/index.js",
     "test": "node server/test.js",
     "preview": "vite preview"

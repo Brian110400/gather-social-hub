@@ -45,7 +45,16 @@ Run the automated end-to-end verification suite (while the server is running):
 npm test
 ```
 
-## Install on a Chromebook (100% Free, Local)
+## Installable Android APK (Phone & Chromebook)
+
+Download the pre-built **`gather-social-hub.apk`** directly from the [GitHub Releases](https://github.com/Brian110400/gather-social-hub/releases) page (or build it yourself with `npm run build:apk`):
+
+- **Works 100% standalone on-device** — uses a native Android HTTP bridge (`GatherNative`) to fetch Bluesky, Mastodon, Reddit, YouTube, RSS, Hacker News, and Custom JSON APIs directly from your device with zero external server required.
+- **Optional Cloud Sync** — paste your hosted Gather URL anytime under **Settings → Auto-Sync & Stream → Remote Gather Server URL**.
+- **Install on Android Phone:** Download `gather-social-hub.apk`, tap to open, and allow "Install unknown apps" when prompted.
+- **Install on Chromebook (via Linux ADB):** Enable **Settings → Developers → Linux development environment → Develop Android apps → Enable ADB debugging**, then in Terminal run `adb install gather-social-hub.apk`.
+
+## Install on a Chromebook (PWA — 100% Free, Local)
 
 Enable **Settings → Developers → Linux development environment**, open the **Terminal** app, and run:
 
