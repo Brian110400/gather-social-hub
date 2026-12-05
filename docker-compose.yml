@@ -1,0 +1,14 @@
+services:
+  gather:
+    build: .
+    container_name: gather-social-hub
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - gather_data:/app/server/data
+    restart: unless-stopped
+
+volumes:
+  gather_data:
